@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>HTML para APK</title>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --card: #141b29;
+      --border: #253147;
+      --text: #f3f6fc;
+      --muted: #98a6c0;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --accent: #10b981;
+      --danger: #ef4444;
+      --warn-bg: #1e293b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      line-height: 1.45;
+    }
+    .container {
+      max-width: 560px;
+      margin: 0 auto 40px;
+    }
+    h1 {
+      margin: 4px 0 4px;
+      font-size: 1.65rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 18px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .notice {
+      background: #132238;
+      border: 1px solid #264873;
+      color: #cfe3ff;
+      font-size: 0.88rem;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+    label.field-label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.95rem;
+      margin-bottom: 6px;
+    }
+    .hint {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    input[type="text"], input[type="file"] {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #0d1320;
+      color: var(--text);
+      font-size: 1rem;
+      outline: none;
+    }
+    input[type="text"]:focus {
+      border-color: var(--primary);
+    }
+    .file-box {
+      position: relative;
+      border: 2px dashed var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+      background: #0d1320;
+      cursor: pointer;
+    }
+    .file-box input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+    .file-status {
+      font-size: 0.92rem;
+      color: var(--muted);
+      word-break: break-word;
+    }
+    .file-status.ok {
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .color-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    input[type="color"] {
+      width: 58px;
+      height: 48px;
+      border: none;
+      border-radius: 12px;
+      background: transparent;
+      cursor: pointer;
+      padding: 0;
+    }
+    .icon-preview-wrap {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-top: 10px;
+    }
+    #iconPreview {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: #0d1320;
+      object-fit: cover;
+    }
+    .check-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 4px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      user-select: none;
+    }
+    .check-item:last-child { border-bottom: none; }
+    .check-item span { font-size: 0.98rem; }
+    .check-item input[type="checkbox"] {
+      width: 24px;
+      height: 24px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 16px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+      transition: transform 0.08s ease, opacity 0.2s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      font-size: 1.15rem;
+      padding: 18px;
+      margin-top: 6px;
+    }
+    .btn-test {
+      background: #1f2937;
+      border: 1px solid #374151;
+      color: #e5e7eb;
+      margin-bottom: 12px;
+    }
+    .error-box {
+      display: none;
+      background: #3a1218;
+      border: 1px solid var(--danger);
+      color: #fecaca;
+      padding: 13px 14px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      font-size: 0.93rem;
+    }
+    .progress-wrap {
+      display: none;
+      margin-top: 14px;
+    }
+    .progress-track {
+      width: 100%;
+      height: 14px;
+      background: #0d1320;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .progress-bar {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #3b82f6, #10b981);
+      transition: width 0.25s ease;
+    }
+    .progress-text {
+      margin-top: 8px;
+      font-size: 0.9rem;
+      color: var(--muted);
+      text-align: center;
+    }
+    .done-box {
+      display: none;
+      margin-top: 14px;
+      background: #0d2b22;
+      border: 1px solid #10b981;
+      color: #d1fae5;
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 0.92rem;
+    }
+    .done-box ol {
+      margin: 8px 0 0;
+      padding-left: 20px;
+    }
+    .done-box li { margin-bottom: 6px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>📱 HTML para APK</h1>
+    <div class="subtitle">Empacotador real para Android WebView (compilação oficial gratuita via GitHub Actions)</div>
+
+    <div class="notice">
+      <strong>Transparência técnica:</strong> O navegador sozinho não possui compilador Android SDK (para gerar <code>classes.dex</code> e recursos binários). Este app monta e valida todo o projeto Android real e baixa <strong>1 único arquivo <code>app-bundle.zip</code></strong> para o GitHub compilar e assinar o <code>.apk</code> verdadeiro em ~2 minutos.
+    </div>
+
+    <button type="button" class="btn btn-test" id="btnTest">🧪 Testar com exemplo ("Funcionou!")</button>
+
+    <div class="card">
+      <label class="field-label">1. Arquivo HTML ou ZIP do seu app</label>
+      <div class="file-box">
+        <input type="file" id="htmlFile" accept=".html,.htm,.zip,text/html,application/zip" />
+        <div class="file-status" id="fileStatus">Toque para escolher um .html ou .zip (com index.html)</div>
+      </div>
+      <span class="hint">Se enviar .zip com CSS, JS, áudios e imagens, todos os arquivos serão mantidos.</span>
+    </div>
+
+    <div class="card">
+      <div style="margin-bottom: 14px;">
+        <label class="field-label" for="appName">2. Nome do app</label>
+        <input type="text" id="appName" placeholder="Ex: TeclaRoll" value="TeclaRoll" />
+      </div>
+
+      <div class="row">
+        <div>
+          <label class="field-label" for="packageName">3. Nome do pacote</label>
+          <input type="text" id="packageName" placeholder="com.teclaroll.app" value="com.teclaroll.app" />
+        </div>
+        <div>
+          <label class="field-label" for="appVersion">4. Versão</label>
+          <input type="text" id="appVersion" placeholder="1.0" value="1.0" />
+        </div>
+      </div>
+      <span class="hint">O pacote deve usar só letras minúsculas, números e pontos (ex: <code>com.teclaroll.app</code>).</span>
+    </div>
+
+    <div class="card">
+      <label class="field-label">5. Ícone PNG do app (opcional)</label>
+      <div class="file-box">
+        <input type="file" id="iconFile" accept="image/png,image/jpeg,image/webp" />
+        <div class="file-status" id="iconStatus">Toque para escolher ícone PNG (se não enviar, usa padrão)</div>
+      </div>
+      <div class="icon-preview-wrap">
+        <img id="iconPreview" alt="Prévia do ícone" />
+        <span class="hint" style="margin:0;">Convertido automaticamente para todos os tamanhos do Android (mdpi a xxxhdpi).</span>
+      </div>
+
+      <div style="margin-top: 16px;">
+        <label class="field-label" for="barColor">6. Cor da barra superior</label>
+        <div class="color-row">
+          <input type="color" id="barColor" value="#0b0f17" />
+          <input type="text" id="barColorHex" value="#0b0f17" maxlength="7" />
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <label class="field-label" style="margin-bottom: 6px;">7. Opções do aplicativo</label>
+      <label class="check-item"><span>Tela cheia</span><input type="checkbox" id="optFullscreen" checked /></label>
+      <label class="check-item"><span>Funcionar offline</span><input type="checkbox" id="optOffline" checked /></label>
+      <label class="check-item"><span>Permitir microfone</span><input type="checkbox" id="optMic" checked /></label>
+      <label class="check-item"><span>Permitir enviar arquivos</span><input type="checkbox" id="optFiles" checked /></label>
+      <label class="check-item"><span>Manter tela ligada</span><input type="checkbox" id="optWake" checked /></label>
+    </div>
+
+    <div class="error-box" id="errorBox"></div>
+
+    <button type="button" class="btn btn-primary" id="btnGenerate">⚙️ GERAR PROJETO PARA APK</button>
+
+    <div class="progress-wrap" id="progressWrap">
+      <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+      <div class="progress-text" id="progressText">Preparando...</div>
+    </div>
+
+    <div class="done-box" id="doneBox">
+      <strong>✅ Pacote <code>app-bundle.zip</code> baixado!</strong>
+      <ol>
+        <li>Acesse seu repositório no GitHub (que já tem <code>.github/workflows/build.yml</code>).</li>
+        <li>Toque em <strong>Add file &gt; Upload files</strong>, envie o arquivo <code>app-bundle.zip</code> e confirme (<strong>Commit changes</strong>).</li>
+        <li>Aguarde ~2 minutos e abra a aba <strong>Releases</strong> do repositório para baixar o <strong><code>app-release.apk</code></strong> real e instalar no celular!</li>
+      </ol>
+    </div>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    let uploadedMode = null; // "html" | "zip" | "example"
+    let rawHtmlContent = null;
+    let rawZipBuffer = null;
+    let iconSourceImage = null;
+
+    const RESERVED_KOTLIN = new Set([
+      "as","break","class","continue","do","else","false","for","fun","if","in",
+      "interface","is","null","object","package","return","super","this","throw",
+      "true","try","typealias","typeof","val","var","when","while","abstract",
+      "default","enum","final","import","new","private","protected","public","static"
+    ]);
+
+    function showError(msg) {
+      const box = $("errorBox");
+      box.textContent = "⚠️ " + msg;
+      box.style.display = "block";
+    }
+
+    function clearError() {
+      $("errorBox").style.display = "none";
+    }
+
+    function setProgress(pct, text) {
+      $("progressWrap").style.display = "block";
+      $("progressBar").style.width = pct + "%";
+      $("progressText").textContent = pct + "% — " + text;
+    }
+
+    function drawDefaultIcon() {
+      const c = document.createElement("canvas");
+      c.width = 512;
+      c.height = 512;
+      const ctx = c.getContext("2d");
+      const grad = ctx.createLinearGradient(0, 0, 512, 512);
+      grad.addColorStop(0, "#2563eb");
+      grad.addColorStop(1, "#0ea5e9");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 512, 512);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 210px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("APK", 256, 266);
+      $("iconPreview").src = c.toDataURL("image/png");
+      return c;
+    }
+
+    let defaultIconCanvas = drawDefaultIcon();
+
+    $("barColor").addEventListener("input", (e) => {
+      $("barColorHex").value = e.target.value;
+    });
+    $("barColorHex").addEventListener("input", (e) => {
+      if (/^#[0-9a-fA-F]{6}$/.test(e.target.value)) {
+        $("barColor").value = e.target.value;
+      }
+    });
+
+    $("htmlFile").addEventListener("change", async (e) => {
+      clearError();
+      const file = e.target.files[0];
+      if (!file) return;
+      const name = file.name.toLowerCase();
+      if (name.endsWith(".html") || name.endsWith(".htm")) {
+        rawHtmlContent = await file.text();
+        rawZipBuffer = null;
+        uploadedMode = "html";
+        $("fileStatus").textContent = "HTML carregado: " + file.name;
+        $("fileStatus").className = "file-status ok";
+      } else if (name.endsWith(".zip")) {
+        rawZipBuffer = await file.arrayBuffer();
+        rawHtmlContent = null;
+        uploadedMode = "zip";
+        $("fileStatus").textContent = "ZIP carregado: " + file.name;
+        $("fileStatus").className = "file-status ok";
+      } else {
+        uploadedMode = null;
+        $("fileStatus").textContent = "Arquivo inválido";
+        $("fileStatus").className = "file-status";
+        showError("Envie apenas um arquivo .html ou .zip.");
+      }
+    });
+
+    $("iconFile").addEventListener("change", (e) => {
+      clearError();
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          iconSourceImage = img;
+          $("iconPreview").src = reader.result;
+          $("iconStatus").textContent = "Ícone pronto: " + file.name;
+          $("iconStatus").className = "file-status ok";
+        };
+        img.onerror = () => showError("Não foi possível ler essa imagem de ícone.");
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function resizeIconToBlob(size, round) {
+      return new Promise((resolve) => {
+        const c = document.createElement("canvas");
+        c.width = size;
+        c.height = size;
+        const ctx = c.getContext("2d");
+        if (round) {
+          ctx.beginPath();
+          ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
+          ctx.closePath();
+          ctx.clip();
+        }
+        const src = iconSourceImage || defaultIconCanvas;
+        const sw = src.width;
+        const sh = src.height;
+        const minSide = Math.min(sw, sh);
+        const sx = (sw - minSide) / 2;
+        const sy = (sh - minSide) / 2;
+        ctx.drawImage(src, sx, sy, minSide, minSide, 0, 0, size, size);
+        c.toBlob((blob) => resolve(blob), "image/png");
+      });
+    }
+
+    function escapeXml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "\\'");
+    }
+
+    function escapeGradleStr(str) {
+      return str.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+    }
+
+    function validateInputs() {
+      if (typeof JSZip === "undefined") {
+        throw new Error("A biblioteca JSZip não carregou. Conecte-se à internet e recarregue esta página.");
+      }
+      if (!uploadedMode) {
+        throw new Error("Escolha um arquivo .html/.zip ou toque em 'Testar com exemplo'.");
+      }
+      const appName = $("appName").value.trim();
+      if (!appName) {
+        throw new Error("Digite o nome do app (exemplo: TeclaRoll).");
+      }
+      const pkg = $("packageName").value.trim();
+      const parts = pkg.split(".");
+      if (parts.length < 2 || parts.some((p) => !/^[a-z][a-z0-9_]*$/.test(p) || RESERVED_KOTLIN.has(p))) {
+        throw new Error("Nome do pacote inválido. Use formato como: com.teclaroll.app (só letras minúsculas, números e pontos, sem palavras reservadas).");
+      }
+      const ver = $("appVersion").value.trim();
+      if (!ver) {
+        throw new Error("Digite a versão do app (exemplo: 1.0).");
+      }
+      const color = $("barColorHex").value.trim();
+      if (!/^#[0-9a-fA-F]{6}$/.test(color)) {
+        throw new Error("Cor da barra superior inválida. Use formato #RRGGBB (ex: #0b0f17).");
+      }
+      return {
+        appName,
+        pkg,
+        ver,
+        color,
+        fullscreen: $("optFullscreen").checked,
+        offline: $("optOffline").checked,
+        mic: $("optMic").checked,
+        files: $("optFiles").checked,
+        wake: $("optWake").checked
+      };
+    }
+
+    async function extractAndNormalizeAssets(outZip) {
+      if (uploadedMode === "html" || uploadedMode === "example") {
+        if (!/<html|<body|<!doctype|<script|<div|<h1|<p/i.test(rawHtmlContent)) {
+          throw new Error("O arquivo HTML parece vazio ou não contém código HTML válido.");
+        }
+        outZip.file("app/src/main/assets/index.html", rawHtmlContent);
+        return;
+      }
+
+      let inZip;
+      try {
+        inZip = await JSZip.loadAsync(rawZipBuffer);
+      } catch {
+        throw new Error("O arquivo .zip enviado está corrompido ou não é um ZIP válido.");
+      }
+
+      const fileEntries = [];
+      inZip.forEach((relPath, entry) => {
+        if (!entry.dir && !relPath.startsWith("__MACOSX/")) {
+          fileEntries.push({ relPath, entry });
+        }
+      });
+
+      if (fileEntries.length === 0) {
+        throw new Error("O arquivo .zip está vazio.");
+      }
+
+      // Detecta se todos os arquivos estão dentro de uma única pasta raiz (ex: meu-site/index.html)
+      let stripPrefix = "";
+      const hasRootIndex = fileEntries.some((f) => f.relPath.toLowerCase() === "index.html");
+      if (!hasRootIndex) {
+        const firstParts = new Set(fileEntries.map((f) => f.relPath.split("/")[0]));
+        if (firstParts.size === 1) {
+          const folder = [...firstParts][0] + "/";
+          const hasSubIndex = fileEntries.some((f) => f.relPath.toLowerCase() === (folder + "index.html").toLowerCase());
+          if (hasSubIndex) stripPrefix = folder;
+        }
+      }
+
+      let foundIndex = false;
+      for (const item of fileEntries) {
+        let finalPath = stripPrefix ? item.relPath.slice(stripPrefix.length) : item.relPath;
+        if (!finalPath) continue;
+        if (finalPath.toLowerCase() === "index.html") {
+          finalPath = "index.html";
+          foundIndex = true;
+        }
+        const data = await item.entry.async("uint8array");
+        outZip.file("app/src/main/assets/" + finalPath, data);
+      }
+
+      if (!foundIndex) {
+        throw new Error("Não encontrei o arquivo index.html dentro do seu .zip.");
+      }
+    }
+
+    function buildMainActivityKt(pkg) {
+      return `package ` + pkg + `
+
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.graphics.Color
+import android.net.Uri
+import android.os.Bundle
+import android.view.WindowManager
+import android.webkit.PermissionRequest
+import android.webkit.ValueCallback
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
+import android.webkit.WebSettings
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.widget.FrameLayout
+import androidx.activity.ComponentActivity
+import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
+import androidx.core.graphics.ColorUtils
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import androidx.webkit.WebViewAssetLoader
+import org.json.JSONObject
+
+class MainActivity : ComponentActivity() {
+
+    private lateinit var webView: WebView
+    private var filePathCallback: ValueCallback<Array<Uri>>? = null
+    private var pendingWebPermission: PermissionRequest? = null
+
+    private var allowMic = false
+    private var allowFiles = false
+    private var isFullscreen = false
+    private var offlineMode = true
+    private var keepScreenOn = false
+    private var statusColor = Color.parseColor("#0b0f17")
+
+    private val fileChooserLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        val callback = filePathCallback
+        filePathCallback = null
+        if (callback == null) return@registerForActivityResult
+
+        if (result.resultCode == RESULT_OK && result.data != null) {
+            val data = result.data!!
+            val clipData = data.clipData
+            if (clipData != null && clipData.itemCount > 0) {
+                val uris = Array(clipData.itemCount) { i -> clipData.getItemAt(i).uri }
+                callback.onReceiveValue(uris)
+            } else if (data.data != null) {
+                callback.onReceiveValue(arrayOf(data.data!!))
+            } else {
+                callback.onReceiveValue(null)
+            }
+        } else {
+            callback.onReceiveValue(null)
+        }
+    }
+
+    private val micPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        val req = pendingWebPermission
+        pendingWebPermission = null
+        if (req != null) {
+            if (granted) req.grant(req.resources) else req.deny()
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        loadConfig()
+
+        if (keepScreenOn) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
+
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        val root = FrameLayout(this)
+        root.setBackgroundColor(statusColor)
+
+        webView = WebView(this)
+        webView.setBackgroundColor(Color.BLACK)
+        root.addView(
+            webView,
+            FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT
+            )
+        )
+        setContentView(root)
+
+        applySystemBars(root)
+        setupWebView()
+
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (webView.canGoBack()) {
+                    webView.goBack()
+                } else {
+                    isEnabled = false
+                    onBackPressedDispatcher.onBackPressed()
+                }
+            }
+        })
+
+        webView.loadUrl("https://appassets.androidplatform.net/index.html")
+    }
+
+    private fun loadConfig() {
+        try {
+            val raw = resources.openRawResource(R.raw.app_config).bufferedReader().use { it.readText() }
+            val json = JSONObject(raw)
+            isFullscreen = json.optBoolean("fullscreen", false)
+            offlineMode = json.optBoolean("offline", true)
+            allowMic = json.optBoolean("mic", false)
+            allowFiles = json.optBoolean("files", false)
+            keepScreenOn = json.optBoolean("wake", false)
+            statusColor = Color.parseColor(json.optString("color", "#0b0f17"))
+        } catch (_: Exception) {
+        }
+    }
+
+    private fun applySystemBars(root: FrameLayout) {
+        val controller = WindowCompat.getInsetsController(window, window.decorView)
+        val isLight = ColorUtils.calculateLuminance(statusColor) > 0.5
+        controller.isAppearanceLightStatusBars = isLight
+        controller.isAppearanceLightNavigationBars = isLight
+
+        if (isFullscreen) {
+            controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            controller.hide(WindowInsetsCompat.Type.systemBars())
+        } else {
+            controller.show(WindowInsetsCompat.Type.systemBars())
+        }
+
+        ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
+            if (isFullscreen) {
+                view.setPadding(0, 0, 0, 0)
+            } else {
+                val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+                view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            }
+            insets
+        }
+    }
+
+    private fun setupWebView() {
+        val assetLoader = WebViewAssetLoader.Builder()
+            .addPathHandler("/", WebViewAssetLoader.AssetsPathHandler(this))
+            .build()
+
+        webView.settings.apply {
+            javaScriptEnabled = true
+            domStorageEnabled = true
+            databaseEnabled = true
+            mediaPlaybackRequiresUserGesture = false
+            allowContentAccess = true
+            allowFileAccess = false
+            useWideViewPort = true
+            loadWithOverviewMode = true
+            cacheMode = if (offlineMode) WebSettings.LOAD_CACHE_ELSE_NETWORK else WebSettings.LOAD_DEFAULT
+        }
+
+        webView.webViewClient = object : WebViewClient() {
+            override fun shouldInterceptRequest(
+                view: WebView,
+                request: WebResourceRequest
+            ): WebResourceResponse? {
+                val uri = request.url
+                if (uri.host == "appassets.androidplatform.net") {
+                    val target = if (uri.path.isNullOrEmpty() || uri.path == "/") {
+                        uri.buildUpon().path("/index.html").build()
+                    } else {
+                        uri
+                    }
+                    return assetLoader.shouldInterceptRequest(target)
+                }
+                return super.shouldInterceptRequest(view, request)
+            }
+
+            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                val uri = request.url
+                val scheme = uri.scheme ?: ""
+                if (scheme == "http" || scheme == "https") {
+                    return false
+                }
+                try {
+                    startActivity(Intent(Intent.ACTION_VIEW, uri))
+                } catch (_: Exception) {
+                }
+                return true
+            }
+        }
+
+        webView.webChromeClient = object : WebChromeClient() {
+            override fun onPermissionRequest(request: PermissionRequest) {
+                runOnUiThread {
+                    val wantsAudio = request.resources.contains(PermissionRequest.RESOURCE_AUDIO_CAPTURE)
+                    if (!wantsAudio || !allowMic) {
+                        request.deny()
+                        return@runOnUiThread
+                    }
+                    val hasPerm = ContextCompat.checkSelfPermission(
+                        this@MainActivity,
+                        Manifest.permission.RECORD_AUDIO
+                    ) == PackageManager.PERMISSION_GRANTED
+
+                    if (hasPerm) {
+                        request.grant(request.resources)
+                    } else {
+                        pendingWebPermission?.deny()
+                        pendingWebPermission = request
+                        micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                    }
+                }
+            }
+
+            override fun onShowFileChooser(
+                webView: WebView,
+                callback: ValueCallback<Array<Uri>>,
+                params: FileChooserParams
+            ): Boolean {
+                if (!allowFiles) {
+                    callback.onReceiveValue(null)
+                    return false
+                }
+                filePathCallback?.onReceiveValue(null)
+                filePathCallback = callback
+
+                return try {
+                    val intent = params.createIntent()
+                    fileChooserLauncher.launch(intent)
+                    true
+                } catch (_: Exception) {
+                    try {
+                        val fallback = Intent(Intent.ACTION_GET_CONTENT).apply {
+                            addCategory(Intent.CATEGORY_OPENABLE)
+                            type = "*/*"
+                            if (params.mode == FileChooserParams.MODE_OPEN_MULTIPLE) {
+                                putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+                            }
+                        }
+                        fileChooserLauncher.launch(fallback)
+                        true
+                    } catch (_: Exception) {
+                        filePathCallback = null
+                        false
+                    }
+                }
+            }
+        }
+    }
+
+    override fun onDestroy() {
+        webView.destroy()
+        super.onDestroy()
+    }
+}
+`;
+    }
+
+    async function generateProjectZip() {
+      clearError();
+      $("doneBox").style.display = "none";
+      $("btnGenerate").disabled = true;
+
+      try {
+        setProgress(10, "Validando dados...");
+        const cfg = validateInputs();
+
+        const zip = new JSZip();
+
+        setProgress(28, "Lendo e empacotando arquivos HTML/ZIP...");
+        await extractAndNormalizeAssets(zip);
+
+        setProgress(48, "Gerando ícones do Android...");
+        const densities = [
+          { dir: "mipmap-mdpi", size: 48 },
+          { dir: "mipmap-hdpi", size: 72 },
+          { dir: "mipmap-xhdpi", size: 96 },
+          { dir: "mipmap-xxhdpi", size: 144 },
+          { dir: "mipmap-xxxhdpi", size: 192 }
+        ];
+        for (const d of densities) {
+          const squareBlob = await resizeIconToBlob(d.size, false);
+          const roundBlob = await resizeIconToBlob(d.size, true);
+          zip.file("app/src/main/res/" + d.dir + "/ic_launcher.png", squareBlob);
+          zip.file("app/src/main/res/" + d.dir + "/ic_launcher_round.png", roundBlob);
+        }
+
+        setProgress(68, "Montando AndroidManifest, Kotlin e Gradle...");
+        zip.file("settings.gradle.kts", `pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+rootProject.name = "HtmlToApkApp"
+include(":app")
+`);
+
+        zip.file("build.gradle.kts", `plugins {
+    id("com.android.application") version "8.9.1" apply false
+    id("org.jetbrains.kotlin.android") version "2.2.20" apply false
+}
+`);
+
+        zip.file("gradle.properties", `org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
+android.useAndroidX=true
+kotlin.code.style=official
+android.nonTransitiveRClass=true
+`);
+
+        zip.file("app/build.gradle.kts", `plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+}
+
+android {
+    namespace = "` + cfg.pkg + `"
+    compileSdk = 35
+
+    defaultConfig {
+        applicationId = "` + cfg.pkg + `"
+        minSdk = 24
+        targetSdk = 35
+        versionCode = 1
+        versionName = "` + escapeGradleStr(cfg.ver) + `"
+    }
+
+    signingConfigs {
+        create("release") {
+            val ks = file("release.jks")
+            if (ks.exists()) {
+                storeFile = ks
+                storePassword = System.getenv("KS_PASS") ?: "android123"
+                keyAlias = System.getenv("KEY_ALIAS") ?: "appkey"
+                keyPassword = System.getenv("KEY_PASS") ?: "android123"
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("release")
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = "17"
+    }
+}
+
+dependencies {
+    implementation("androidx.core:core-ktx:1.15.0")
+    implementation("androidx.activity:activity-ktx:1.9.3")
+    implementation("androidx.webkit:webkit:1.12.1")
+}
+`);
+
+        const micPermissions = cfg.mic
+          ? `    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />\n`
+          : "";
+
+        zip.file("app/src/main/AndroidManifest.xml", `<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET" />
+` + micPermissions + `
+    <application
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:usesCleartextTraffic="true"
+        android:hardwareAccelerated="true"
+        android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize|screenLayout|uiMode"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
+`);
+
+        zip.file("app/src/main/res/values/strings.xml", `<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">` + escapeXml(cfg.appName) + `</string>
+</resources>
+`);
+
+        zip.file("app/src/main/res/raw/app_config.json", JSON.stringify({
+          fullscreen: cfg.fullscreen,
+          offline: cfg.offline,
+          mic: cfg.mic,
+          files: cfg.files,
+          wake: cfg.wake,
+          color: cfg.color
+        }, null, 2));
+
+        const pkgPath = cfg.pkg.replace(/\./g, "/");
+        zip.file("app/src/main/java/" + pkgPath + "/MainActivity.kt", buildMainActivityKt(cfg.pkg));
+
+        setProgress(86, "Compactando app-bundle.zip...");
+        const blob = await zip.generateAsync({ type: "blob", compression: "DEFLATE" });
+
+        setProgress(100, "Download iniciado!");
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "app-bundle.zip";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+
+        $("doneBox").style.display = "block";
+      } catch (err) {
+        $("progressWrap").style.display = "none";
+        showError(err && err.message ? err.message : "Erro inesperado ao gerar o pacote.");
+      } finally {
+        $("btnGenerate").disabled = false;
+      }
+    }
+
+    $("btnGenerate").addEventListener("click", generateProjectZip);
+
+    $("btnTest").addEventListener("click", async () => {
+      clearError();
+      uploadedMode = "example";
+      rawZipBuffer = null;
+      rawHtmlContent = `<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Teste APK</title>
+  <style>
+    body {
+      margin: 0; min-height: 100vh; display: grid; place-items: center;
+      background: #0b0f17; color: #f8fafc; font-family: system-ui, sans-serif;
+      text-align: center; padding: 24px;
+    }
+    .card {
+      background: #141b29; border: 1px solid #26334d; border-radius: 20px;
+      padding: 28px; max-width: 360px; width: 100%;
+    }
+    h1 { color: #10b981; font-size: 2rem; margin: 0 0 10px; }
+    button {
+      margin-top: 14px; padding: 14px 20px; border: none; border-radius: 12px;
+      background: #3b82f6; color: #fff; font-size: 1rem; font-weight: bold; width: 100%;
+    }
+    input { margin-top: 12px; width: 100%; color: #cbd5e1; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Funcionou!</h1>
+    <p>Este é um APK Android real rodando offline com JavaScript.</p>
+    <button onclick="testarAudio()">Testar Som (Web Audio)</button>
+    <button onclick="testarMic()">Testar Microfone</button>
+    <input type="file" />
+    <p id="status" style="color:#93c5fd;font-size:0.9rem;margin-top:12px;"></p>
+  </div>
+  <script>
+    function testarAudio() {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      osc.frequency.value = 523.25;
+      osc.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.25);
+      document.getElementById("status").textContent = "Som tocado com sucesso!";
+    }
+    async function testarMic() {
+      try {
+        const s = await navigator.mediaDevices.getUserMedia({ audio: true });
+        s.getTracks().forEach(t => t.stop());
+        document.getElementById("status").textContent = "Microfone liberado!";
+      } catch (e) {
+        document.getElementById("status").textContent = "Erro mic: " + e.message;
+      }
+    }
+  <\/script>
+</body>
+</html>`;
+      $("appName").value = "Teste Funcionou";
+      $("packageName").value = "com.teste.funcionou";
+      $("appVersion").value = "1.0";
+      $("fileStatus").textContent = "Exemplo carregado: index.html ('Funcionou!')";
+      $("fileStatus").className = "file-status ok";
+      await generateProjectZip();
+    });
+  </script>
+</body>
+</html>
