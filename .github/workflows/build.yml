@@ -30,9 +30,9 @@ jobs:
           echo "Pasta do projeto: $PASTA"
           echo "pasta=$PASTA" >> $GITHUB_OUTPUT
 
-      - name: Trocar HTML
-        run: |
-          cp -v *.html "$(find projeto -path "*assets*" -name "*.html" | head -1)"
+      
+        
+          
       - name: Instalar Java 17
         uses: actions/setup-java@v4
         with:
